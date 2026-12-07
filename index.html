@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2F5D8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%232F5D8A%27/%3E%3Cpath d=%27M18 33l9 9 19-21%27 fill=%27none%27 stroke=%27white%27 stroke-width=%276%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<title>After-Work Routine</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow column, week header with progress, then a card per day with tappable hour rows */
+:root{
+  --bg:#F3F5F7; --surface:#FFFFFF; --fg:#1C2430; --muted:#5E6B7A; --line:#DDE3EA; --accent:#2F5D8A; --accent-soft:#E3ECF5;
+  --inv:#B7791F; --eng:#2B6CB0; --con:#B83280; --call:#4A5568; --act:#2F855A; --film:#6B46C1;
+  --good:#2F855A; --warn:#B7791F;
+  --f-display:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171E; --surface:#1A212B; --fg:#E7ECF2; --muted:#98A5B5; --line:#2A3340; --accent:#7FAEDB; --accent-soft:#1F2E3F;
+  --inv:#E0A84A; --eng:#6EA8E6; --con:#E57AB5; --call:#A6B1C0; --act:#5FC08E; --film:#A88BE8;
+  --good:#5FC08E; --warn:#E0A84A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171E; --surface:#1A212B; --fg:#E7ECF2; --muted:#98A5B5; --line:#2A3340; --accent:#7FAEDB; --accent-soft:#1F2E3F;
+  --inv:#E0A84A; --eng:#6EA8E6; --con:#E57AB5; --call:#A6B1C0; --act:#5FC08E; --film:#A88BE8;
+  --good:#5FC08E; --warn:#E0A84A; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--f-display);font-weight:700;font-size:1.7rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0;font-size:.92rem}
+.weeknav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.weeknav button{font:inherit;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+.weeknav button:disabled{opacity:.45;cursor:default}
+.weeknav button:focus-visible,.slot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.weeknav .lbl{font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.summary{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.score{display:flex;align-items:baseline;gap:8px;font-family:var(--f-display)}
+.score b{font-size:2.2rem;font-variant-numeric:tabular-nums;color:var(--accent)}
+.score span{color:var(--muted);font-family:var(--f-body)}
+.bar{position:relative;height:10px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
+.bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.bar u{position:absolute;inset-block:-3px;width:2px;background:var(--fg);opacity:.5}
+.note{margin:0;font-size:.9rem;color:var(--muted)}
+.note.good{color:var(--good)} .note.warn{color:var(--warn)}
+.status{font-size:.82rem;color:var(--muted);margin:0}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.dayhead{display:flex;justify-content:space-between;align-items:center}
+.dayhead h2{font-family:var(--f-display);font-weight:500;font-size:1.1rem;margin:0}
+.dayhead small{color:var(--muted);font-variant-numeric:tabular-nums}
+.pill{font-family:var(--f-body);font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 8px;margin-inline-start:8px;vertical-align:middle}
+.slot{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px;padding:8px 6px;border-radius:10px;cursor:pointer;width:100%}
+.slot:hover{background:var(--accent-soft)}
+.box{width:24px;height:24px;border-radius:7px;border:2px solid var(--c);display:grid;place-items:center;color:var(--surface);transition:background .15s}
+.slot[aria-pressed="true"] .box{background:var(--c)}
+.slot[aria-pressed="true"] .what{text-decoration:line-through;text-decoration-color:var(--muted);color:var(--muted)}
+.time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem;min-width:64px}
+.what{font-weight:500}
+.foot{color:var(--muted);font-size:.85rem;text-align:center;margin:4px 0 0}
+.time-card h2{font-family:var(--f-display);font-weight:500;font-size:1.1rem;margin:0}
+.tc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--accent-soft);border-radius:10px;padding:3px;gap:2px}
+.seg button{font:inherit;font-size:.82rem;border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.trow{display:grid;grid-template-columns:minmax(0,9.5rem) 1fr auto;align-items:center;gap:10px;font-size:.9rem}
+.trow .nm{display:flex;align-items:center;gap:8px;min-width:0}
+.trow .dot{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.trow .tb{height:8px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
+.trow .tb i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .3s}
+.trow .hr{font-variant-numeric:tabular-nums;font-weight:600;min-width:3.2rem;text-align:end}
+.tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;font-size:.9rem;color:var(--muted)}
+.tot b{color:var(--fg);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap" lang="en">
+  <header>
+    <h1>After-Work Routine</h1>
+    <p class="sub">Tick each hour you finish. The weekly goal is 11 out of 16.</p>
+  </header>
+
+  <nav class="weeknav" aria-label="Weeks">
+    <button id="prev" type="button">← Previous</button>
+    <div class="lbl" id="weekLbl"></div>
+    <button id="next" type="button">Next →</button>
+  </nav>
+
+  <section class="summary" aria-live="polite">
+    <div class="score"><b id="done">0</b><span>of 16 done this week</span></div>
+    <div class="bar"><i id="fill" style="width:0%"></i><u style="inset-inline-start:68.75%" title="Goal: 11"></u></div>
+    <p class="note" id="note"></p>
+    <p class="status" id="status">Loading…</p>
+  </section>
+
+  <section class="summary time-card" aria-live="polite">
+    <div class="tc-head">
+      <h2>Time spent</h2>
+      <div class="seg" role="group" aria-label="Time range">
+        <button type="button" id="rng-week" aria-pressed="true">This week</button>
+        <button type="button" id="rng-month" aria-pressed="false">This month</button>
+        <button type="button" id="rng-all" aria-pressed="false">All time</button>
+      </div>
+    </div>
+    <div id="trows" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="tot"><span id="totLbl">Total</span><b id="totH">0 h</b></div>
+  </section>
+
+  <div id="days" style="display:flex;flex-direction:column;gap:12px"></div>
+
+  <p class="foot">Missing one day is fine. Just don't miss two in a row, and on tired days do 15 minutes.</p>
+</div>
+
+<script>
+(function(){
+  const CAT={inv:["Investment study","--inv"],eng:["English practice","--eng"],con:["Content prep","--con"],call:["Calls & weekly errands","--call"],act:["Activity hour","--act"],film:["YouTube filming","--film"]};
+  // o = days after Sunday
+  const PLAN=[
+    {o:0,name:"Sunday",slots:[["4–5 pm","inv"],["5–6 pm","eng"],["6–7 pm","con"]]},
+    {o:1,name:"Monday",slots:[["4–5 pm","inv"],["5–6 pm","eng"],["6–7 pm","call"]]},
+    {o:2,name:"Tuesday",slots:[["4–5 pm","inv"],["5–6 pm","eng"],["6–7 pm","con"]]},
+    {o:3,name:"Wednesday",slots:[["4–5 pm","inv"],["5–6 pm","eng"],["6–7 pm","act"]]},
+    {o:4,name:"Thursday",slots:[["4–5 pm","inv"],["5–6 pm","eng"],["6–7 pm","con"]]},
+    {o:6,name:"Saturday",slots:[["11–1","film"]]}
+  ];
+  const TOTAL=16, GOAL=11;
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const sundayOf=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return x};
+  const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+  const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const fmt=d=>months[d.getMonth()]+" "+d.getDate();
+
+  const today=new Date();
+  const thisWeek=sundayOf(today);
+  let week=thisWeek;
+  let weeks={};
+  let db=null, saving=Promise.resolve(), local=false;
+
+  const $=id=>document.getElementById(id);
+
+  function loadLocal(){try{const v=localStorage.getItem("routine-weeks");if(v)weeks=JSON.parse(v)}catch(e){}}
+  function saveLocal(){try{localStorage.setItem("routine-weeks",JSON.stringify(weeks))}catch(e){}}
+
+  function render(){
+    const wk=iso(week), checks=(weeks[wk]&&weeks[wk].checks)||{};
+    $("weekLbl").textContent="Week of "+fmt(week)+" – "+fmt(addDays(week,6));
+    $("next").disabled=iso(week)>=iso(thisWeek);
+    const box=$("days"); box.textContent="";
+    let done=0;
+    const todayIso=iso(today);
+    PLAN.forEach(p=>{
+      const date=addDays(week,p.o), dIso=iso(date);
+      const card=document.createElement("section"); card.className="day"+(dIso===todayIso?" today":"");
+      const head=document.createElement("div"); head.className="dayhead";
+      const h=document.createElement("h2"); h.textContent=p.name;
+      if(dIso===todayIso){const s=document.createElement("span");s.className="pill";s.textContent="Today";h.appendChild(s)}
+      const sm=document.createElement("small");
+      let dayDone=0;
+      p.slots.forEach((s,i)=>{if(checks[p.o+"-"+i])dayDone++});
+      sm.textContent=dayDone+"/"+p.slots.length+" · "+fmt(date);
+      head.append(h,sm); card.appendChild(head);
+      p.slots.forEach((s,i)=>{
+        const key=p.o+"-"+i, on=!!checks[key]; if(on)done++;
+        const b=document.createElement("button"); b.type="button"; b.className="slot"; b.id="s-"+key;
+        b.setAttribute("aria-pressed",on); b.style.setProperty("--c","var("+CAT[s[1]][1]+")");
+        const bx=document.createElement("span"); bx.className="box"; bx.innerHTML=on?'<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':"";
+        const t=document.createElement("span"); t.className="time"; t.textContent=s[0];
+        const w=document.createElement("span"); w.className="what"; w.textContent=CAT[s[1]][0];
+        b.append(bx,t,w);
+        b.addEventListener("click",()=>toggle(wk,key));
+        card.appendChild(b);
+      });
+      box.appendChild(card);
+    });
+    $("done").textContent=done;
+    $("fill").style.width=(done/TOTAL*100)+"%";
+    const n=$("note"); n.className="note";
+    let miss=0, maxMiss=0;
+    PLAN.filter(p=>p.o<=4).forEach(p=>{
+      const d=addDays(week,p.o);
+      if(iso(d)>=todayIso){miss=0;return}
+      const any=p.slots.some((s,i)=>checks[p.o+"-"+i]);
+      miss=any?0:miss+1; maxMiss=Math.max(maxMiss,miss);
+    });
+    if(done>=GOAL){n.textContent="You hit this week's goal. Anything extra is a bonus.";n.classList.add("good")}
+    else if(maxMiss>=2){n.textContent="Two days missed in a row. Start today with just 15 minutes to get back on track.";n.classList.add("warn")}
+    else n.textContent=(GOAL-done)+" more to reach the goal.";
+    renderTime();
+  }
+
+  let range="week";
+  const HOURS={film:2}; // every other slot is 1 hour
+  function renderTime(){
+    const sums={}; Object.keys(CAT).forEach(k=>sums[k]=0);
+    const nowMonth=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0");
+    Object.keys(weeks).forEach(wk=>{
+      if(range==="week"&&wk!==iso(thisWeek))return;
+      const ch=(weeks[wk]&&weeks[wk].checks)||{};
+      const start=new Date(wk+"T00:00:00");
+      PLAN.forEach(p=>p.slots.forEach((s,i)=>{
+        if(!ch[p.o+"-"+i])return;
+        if(range==="month"&&iso(addDays(start,p.o)).slice(0,7)!==nowMonth)return;
+        sums[s[1]]+=HOURS[s[1]]||1;
+      }));
+    });
+    const max=Math.max(1,...Object.values(sums));
+    const box=$("trows"); box.textContent="";
+    let total=0;
+    Object.keys(CAT).sort((a,b)=>sums[b]-sums[a]).forEach(k=>{
+      total+=sums[k];
+      const r=document.createElement("div"); r.className="trow"; r.style.setProperty("--c","var("+CAT[k][1]+")");
+      const nm=document.createElement("span"); nm.className="nm";
+      const d=document.createElement("span"); d.className="dot";
+      const t=document.createElement("span"); t.textContent=CAT[k][0];
+      nm.append(d,t);
+      const tb=document.createElement("span"); tb.className="tb"; const fi=document.createElement("i"); fi.style.width=(sums[k]/max*100)+"%"; tb.appendChild(fi);
+      const hr=document.createElement("span"); hr.className="hr"; hr.textContent=sums[k]+" h";
+      r.append(nm,tb,hr); box.appendChild(r);
+    });
+    $("totLbl").textContent=range==="week"?"Total this week":range==="month"?"Total in "+months[today.getMonth()]:"Total since you started";
+    $("totH").textContent=total+" h";
+  }
+  ["week","month","all"].forEach(r=>$("rng-"+r).addEventListener("click",()=>{
+    range=r; ["week","month","all"].forEach(x=>$("rng-"+x).setAttribute("aria-pressed",x===r)); renderTime();
+  }));
+
+  function toggle(wk,key){
+    const cur=Object.assign({},(weeks[wk]&&weeks[wk].checks)||{});
+    if(cur[key])delete cur[key]; else cur[key]=true;
+    weeks[wk]={checks:cur,updated:new Date().toISOString()};
+    render();
+    if(local||!db){saveLocal();return}
+    const body={checks:cur,updated:weeks[wk].updated};
+    saving=saving.then(()=>db.doc("weeks/"+wk).set(body)).catch(e=>{
+      $("status").textContent="That change didn't save. Check your connection and tick it again.";
+    });
+  }
+
+  $("prev").addEventListener("click",()=>{week=addDays(week,-7);render()});
+  $("next").addEventListener("click",()=>{if(iso(week)<iso(thisWeek)){week=addDays(week,7);render()}});
+
+  window.__resume=()=>{if(iso(new Date())!==iso(today))location.reload()};
+  render();
+
+  const fallback=()=>{local=true;loadLocal();render();$("status").textContent="Saved on this phone.";};
+  if(!window.claude||!window.claude.use){fallback();return}
+  window.claude.use("db").then(d=>{
+    if(!d){fallback();return}
+    db=d;
+    const timer=setTimeout(()=>{$("status").textContent="Can't reach your saved data right now. Check your connection.";},10000);
+    db.collection("weeks").onSnapshot(snap=>{
+      const next={};
+      snap.docs.forEach(doc=>{if(doc.exists)next[doc.id]=doc.data()});
+      weeks=next;
+      if(!snap.metadata.fromCache){clearTimeout(timer);$("status").textContent="Saves automatically. Opens on your phone or computer.";}
+      render();
+    },e=>{clearTimeout(timer);$("status").textContent="Can't save right now. Reopen the page in a little while.";});
+  }).catch(fallback);
+})();
+</script>
+<script>if("serviceWorker" in navigator&&window.isSecureContext){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
+</body>
+</html>
